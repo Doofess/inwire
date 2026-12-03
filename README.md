@@ -2,7 +2,7 @@
 
 # Inwire
 
-The goal is to modernize WireShark's GUI and core mechanincs. Currently built on the Electron framework ( Node.js ) with future plans to migrate it entirly to Tauri 2 ( Rust core )
+This project's main goal is to modernize WireShark. Currently built on the Electron framework but, i'm planning to migrate most of the core mechanics to Rust ( Tauri 2 ) following recent testing i've done with Rust which manages to parse packets in much faster rates. 100+ Dissectors already been included. The map feature - Uses rDNS to record endpoints from a given capture therefore displaying the route and protocol that a specific endpoint has sent the most of.
 
 [![CI](https://github.com/Doofess/inwire/actions/workflows/ci.yml/badge.svg)](https://github.com/Doofess/inwire/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/github/license/Doofess/inwire)](LICENSE)
