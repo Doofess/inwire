@@ -2,7 +2,7 @@
 
 # Inwire
 
-A Wireshark-style packet analyzer for Windows: capture traffic on your own PC, see which program owns each connection, and read every packet and stream, with the app running without administrator rights.
+The goal is to modernize WireShark's GUI and core mechanincs. Currently built on the Electron framework ( Node.js ) with future plans to migrate it entirly to Tauri 2 ( Rust core )
 
 [![CI](https://github.com/Doofess/inwire/actions/workflows/ci.yml/badge.svg)](https://github.com/Doofess/inwire/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/github/license/Doofess/inwire)](LICENSE)
