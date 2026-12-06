@@ -1,4 +1,8 @@
-<img src="logo/inwire-layers-256.png" width="64" alt="Inwire logo: five stacked layers">
+<p align="center">
+  <picture>
+ <img src="logo/inwire-layers-256.png" width="64" alt="Inwire logo: five stacked layers">
+    </picture>
+</p>
 
 # Inwire
 
