@@ -8,7 +8,7 @@ This project's main goal is to modernize WireShark. Currently built on the Elect
 [![License: MIT](https://img.shields.io/github/license/Doofess/inwire)](LICENSE)
 ![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D6)
 
-![Inwire in the dark theme: the adapter sidebar with capture options, a packet list of DNS queries, and the selected frame's detail tree beside its hex bytes](docs/images/capture.png)
+![Inwire in the dark theme: the adapter sidebar with capture options, a packet list of DNS queries, and the selected frame's detail tree beside its hex bytes](docs/img/capture-light.png)
 
 The screenshot shows synthetic traffic from the test harness.
 
