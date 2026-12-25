@@ -338,12 +338,14 @@ fn v6(address: &str, prefix: u8, scope: &'static str, temporary: bool) -> Adapte
 
 /// `Ethernet`, up at 2.5 Gb/s, on a DHCP lease with its gateway's MAC in the
 /// registry. `mac` is what `hostFromAdapters` builds the host's identity from.
+/// The MACs and IPv6 addresses are examples. The global ones are ORCHIDv2
+/// (`2001:20::/28`), which nothing routes and `address_scope` calls global.
 fn wired_adapter() -> AdapterReport {
     AdapterReport {
         id: r"\Device\NPF_{64455981-5CEF-4A70-8218-4E5C316C795B}".into(),
         name: "Ethernet".into(),
         description: Some("Intel(R) Ethernet Controller (3) I225-V".into()),
-        mac: Some("04:7c:16:52:db:17".into()),
+        mac: Some("04:7c:16:aa:bb:cc".into()),
         status: Some("up"),
         speed_mbps: Some(2500),
         mtu: Some(1500),
@@ -357,15 +359,15 @@ fn wired_adapter() -> AdapterReport {
             broadcast: Some("10.0.0.255".into()),
         }],
         ipv6: vec![
-            v6("2a06:c701:423b:fa00:ded:f6ae:9a1c:d19a", 64, "global", false),
-            v6("2a06:c701:423b:fa00:905:b5f6:7cc4:a1d0", 128, "global", true),
-            v6("2a06:c701:423b:fa00:4cf7:82a:8f92:7df7", 128, "global", true),
-            v6("fe80::3f65:9cc9:cb3d:8e6e", 64, "link-local", false),
+            v6("2001:20:1:2:1111:2222:3333:4444", 64, "global", false),
+            v6("2001:20:1:2:aaaa:bbbb:cccc:1", 128, "global", true),
+            v6("2001:20:1:2:aaaa:bbbb:cccc:2", 128, "global", true),
+            v6("fe80::1111:2222:3333:4444", 64, "link-local", false),
         ],
         gateway_v4: Some("10.0.0.138".into()),
-        gateway_v6: Some("fe80::4615:24ff:fe5d:cc62".into()),
-        gateway_mac: Some("44:15:24:5d:cc:62".into()),
-        dns_servers: vec!["10.0.0.138".into(), "2a06:c701:ffff::1".into(), "2a06:c701:ffff::2".into()],
+        gateway_v6: Some("fe80::4615:24ff:feaa:bbcc".into()),
+        gateway_mac: Some("44:15:24:aa:bb:cc".into()),
+        dns_servers: vec!["10.0.0.138".into(), "2606:4700:4700::1111".into(), "2606:4700:4700::1001".into()],
         dns_suffix: Some("home".into()),
         source: AdapterSource {
             adapter: Some("windows_iflist"),
@@ -385,7 +387,7 @@ fn wifi_direct_adapter() -> AdapterReport {
         id: r"\Device\NPF_{BEE4DB11-2AFA-4426-BA16-C443DE930911}".into(),
         name: "Local Area Connection* 8".into(),
         description: Some("Microsoft Wi-Fi Direct Virtual Adapter".into()),
-        mac: Some("b0:3c:dc:d1:89:8c".into()),
+        mac: Some("b0:3c:dc:aa:bb:cc".into()),
         status: Some("down"),
         speed_mbps: None,
         mtu: Some(1500),
@@ -398,7 +400,7 @@ fn wifi_direct_adapter() -> AdapterReport {
             prefix_length: Some(16),
             broadcast: Some("169.254.255.255".into()),
         }],
-        ipv6: vec![v6("fe80::b56f:39b7:6f12:fb47", 64, "link-local", false)],
+        ipv6: vec![v6("fe80::5555:6666:7777:8888", 64, "link-local", false)],
         gateway_v4: None,
         gateway_v6: None,
         gateway_mac: None,

@@ -31,7 +31,7 @@
  * name) and a port id which is *the sending adapter's own MAC*. A frame whose
  * LLDP port id equals its own source MAC is a machine introducing itself, and
  * that is as close to being told as an imported capture gets. The fixture has
- * exactly one such frame, and it names `ROTEM` and `04:7c:16:52:db:17`.
+ * exactly one such frame, and it names `ROTEM` and `04:7c:16:aa:bb:cc`.
  *
  * This also corrects an assumption worth writing down: an LLDP frame in a
  * capture is *not* necessarily a switch. Treating that one as a neighbour

@@ -30,14 +30,21 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { PcapService } from '../../src/services/pcapParser';
+import { fieldValue } from '../../src/services/dissect/fieldAccess';
 import { inferHostIdentity, CONFIDENT_AT } from '../../src/services/hostIdentity';
 import type { Packet } from '../../src/types/packet';
 
 const FIXTURE = 'test/fixtures/inwire_capture_1788478187989.pcap';
 
-/** Established with tshark before this code existed. See the header. */
-const FIXTURE_HOST = '04:7c:16:52:db:17';
-const FIXTURE_GATEWAY = '44:15:24:aa:bb:cc';
+/**
+ * Established with tshark before this code existed. See the header.
+ *
+ * The addresses rather than the MACs: these are private-range, and the MACs are
+ * real hardware's, which does not belong in the repository (ADR 0004). Each MAC
+ * is read from the capture instead, as whoever sends from that address.
+ */
+const FIXTURE_HOST_IP = '10.0.0.4';
+const FIXTURE_GATEWAY_IP = '10.0.0.138';
 
 let failures = 0;
 function check(name: string, actual: unknown, expected: unknown) {
@@ -201,14 +208,23 @@ if (!existsSync(FIXTURE)) {
   console.log(`  basis      ${id?.basis ?? '-'}`);
   console.log();
 
-  check('the fixture\'s capturing host is identified', id ? [...id.macs] : null, [FIXTURE_HOST]);
-  checkTrue('...and the gateway is not mistaken for it', !id?.macs.has(FIXTURE_GATEWAY));
+  const senderOf = (ip: string) => {
+    const sent = parsed.packets.find((p) => fieldValue(p, 'ip.src') === ip);
+    return sent && fieldValue(sent, 'eth.src');
+  };
+  const hostMac = senderOf(FIXTURE_HOST_IP);
+  const gatewayMac = senderOf(FIXTURE_GATEWAY_IP);
+  checkTrue('the fixture has frames from both the host and the gateway',
+    hostMac !== undefined && gatewayMac !== undefined && hostMac !== gatewayMac);
+  check('the fixture\'s capturing host is identified', id ? [...id.macs] : null, [hostMac]);
+  checkTrue('...and the gateway is not mistaken for it',
+    typeof gatewayMac === 'string' && !id?.macs.has(gatewayMac));
   // Every signal agrees on this file, so anything less than a clear answer
   // means the scoring is not combining them.
   checkTrue('...confidently, since every signal agrees on this capture',
     (id?.confidence ?? 0) >= CONFIDENT_AT);
   checkTrue('...and its own address was learned alongside it',
-    id?.addresses.has('10.0.0.4') === true);
+    id?.addresses.has(FIXTURE_HOST_IP) === true);
 }
 
 console.log();

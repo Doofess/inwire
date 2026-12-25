@@ -93,8 +93,8 @@ addresses.push(
   address('fe80::200:5efe:c000:201'),                  // ISATAP, universal bit set
   address('fe80::5efe:c000:201'),                      // ISATAP, local
   address('fe80::100:5efe:c000:201'),                  // ...not ISATAP
-  address('fe80::4615:24ff:fe5d:cc62'),                // SLAAC from a MAC
-  address('fe80::4415:24ff:fe5d:cc62'),                // ...universal bit clear: not SLAAC
+  address('fe80::4615:24ff:feaa:bbcc'),                // SLAAC from a MAC
+  address('fe80::4415:24ff:feaa:bbcc'),                // ...universal bit clear: not SLAAC
   address('2001:db8::200:5eff:fe00:5301'),             // SLAAC under a global prefix
 );
 // The space rule's own edges: the reference tests bits, not ranges.

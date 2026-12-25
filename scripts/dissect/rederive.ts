@@ -39,7 +39,7 @@ function check(name: string, actual: unknown, expected: unknown) {
 }
 function checkTrue(name: string, condition: boolean) { check(name, condition, true); }
 
-const OURS = '04:7c:16:52:db:17';
+const OURS = '04:7c:16:aa:bb:cc';
 const GATEWAY = '44:15:24:aa:bb:cc';
 const host: HostIdentity = {
   macs: new Set([OURS]), addresses: new Set(['10.0.0.4']),

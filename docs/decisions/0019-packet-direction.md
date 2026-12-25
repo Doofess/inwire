@@ -105,7 +105,7 @@ decremented *because* it routed, and it sees many source addresses *because* it
 routed, but a NAT box, a bridge and a mirror port fail them differently. So
 agreement between several is worth much more than any one.
 
-The result on that file: `04:7c:16:52:db:17` at **0.860** confidence, with the
+The result on that file: `04:7c:16:aa:bb:cc` at **0.860** confidence, with the
 basis naming four signals. The gateway is independently confirmed three further
 ways — the Router Advertisement source `fe80::4615:24ff:feaa:bbcc` is that MAC
 in EUI-64 form, the DHCP ACK names the same router, and this machine's own OS
@@ -131,7 +131,7 @@ is captured for ten seconds sends exactly one DHCP Request.
 The assumption this work corrected. Windows runs an LLDP agent, so an LLDP frame
 in a capture is as likely to be the capturing host introducing *itself* as it is
 to be a neighbour. The fixture contains exactly one LLDP frame, and it is the
-host's own: chassis id `ROTEM`, port id `04:7c:16:52:db:17` — its own MAC.
+host's own: chassis id `ROTEM`, port id `04:7c:16:aa:bb:cc` — its own MAC.
 
 Two consequences, both load-bearing:
 
