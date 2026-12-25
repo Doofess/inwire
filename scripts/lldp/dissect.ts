@@ -29,12 +29,12 @@ function tlv(type: number, value: readonly number[]): number[] {
 }
 
 const ascii = (text: string) => [...text].map((c) => c.charCodeAt(0));
-const MAC = [0x04, 0x7c, 0x16, 0x52, 0xdb, 0x17];
+const MAC = [0x04, 0x7c, 0x16, 0xaa, 0xbb, 0xcc];
 
 /** An LLDP frame carrying these TLVs, terminated by the mandatory End TLV. */
 function lldpFrame(...tlvs: number[][]): Uint8Array {
   return new Bytes()
-    .mac('01:80:c2:00:00:0e').mac('04:7c:16:52:db:17').u16(0x88cc)
+    .mac('01:80:c2:00:00:0e').mac('04:7c:16:aa:bb:cc').u16(0x88cc)
     .u8(...tlvs.flat())
     .u8(...tlv(0, []))
     .build();
@@ -70,7 +70,7 @@ async function main(): Promise<void> {
   const { packet } = decodeRawEthernetPacket(frame, 1, 1_700_000_000_000_000, 0, 0, frame.length);
   check('the Info line ends in a space', packet.info.endsWith(' '), true);
   check('...and is otherwise what the reference analyzer writes',
-    packet.info, 'LA/ROTEM MA/04:7c:16:52:db:17 3601 ');
+    packet.info, 'LA/ROTEM MA/04:7c:16:aa:bb:cc 3601 ');
 
   const withName = lldpFrame(chassis, port, ttl, systemName);
   const named = decodeRawEthernetPacket(

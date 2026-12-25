@@ -91,7 +91,7 @@ pub fn strip_zone(address: &str) -> Option<String> {
 }
 
 /// `_mac`: dashes become colons, lowercase, and only the six-octet shape is a
-/// MAC. `Get-NetNeighbor` writes `44-15-24-5D-CC-62`.
+/// MAC. `Get-NetNeighbor` writes `44-15-24-AA-BB-CC`.
 pub fn py_mac(text: &str) -> Option<String> {
     let text = py_text(text)?.replace('-', ":").to_lowercase();
     let octets: Vec<&str> = text.split(':').collect();
@@ -941,17 +941,18 @@ mod tests {
     use super::*;
     use crate::adapters::UnicastAddress;
 
-    /// `DhcpGatewayHardware` for the wired adapter on the machine this was
-    /// written on, as `winreg` read it: 10.0.0.138, six bytes, then the MAC -
-    /// the pairing `Get-NetNeighbor` gives, without spawning anything.
+    /// `DhcpGatewayHardware` in the layout `winreg` reads it: 10.0.0.138, six
+    /// bytes, then the MAC - the pairing `Get-NetNeighbor` gives, without
+    /// spawning anything. The MAC is an example one, as every address in these
+    /// tests that would identify a real network is (ADR 0004).
     const GATEWAY_HARDWARE: [u8; 14] =
-        [0x0a, 0x00, 0x00, 0x8a, 0x06, 0x00, 0x00, 0x00, 0x44, 0x15, 0x24, 0x5d, 0xcc, 0x62];
+        [0x0a, 0x00, 0x00, 0x8a, 0x06, 0x00, 0x00, 0x00, 0x44, 0x15, 0x24, 0xaa, 0xbb, 0xcc];
 
     #[test]
     fn the_gateway_hardware_record_decodes_to_an_address_and_a_mac() {
         let decoded = decode_gateway_hardware(&GATEWAY_HARDWARE);
         assert_eq!(decoded.len(), 1);
-        assert_eq!(decoded.get("10.0.0.138").map(String::as_str), Some("44:15:24:5d:cc:62"));
+        assert_eq!(decoded.get("10.0.0.138").map(String::as_str), Some("44:15:24:aa:bb:cc"));
         // A record that claims more bytes than the blob holds ends the walk
         // rather than reading past it.
         let mut torn = GATEWAY_HARDWARE.to_vec();
@@ -993,15 +994,17 @@ mod tests {
     }
 
     /// Every expectation is what Python 3.13's `adapters.address_scope`
-    /// answered for the same text on this machine - the first four are this
-    /// machine's own addresses and resolvers, the rest are the table entries
-    /// where Python's reading is not the RFC's.
+    /// answered for the same text - the first four are the example adapter's
+    /// addresses and resolver and a site-local one, the rest are the table
+    /// entries where Python's reading is not the RFC's. The example global
+    /// address is ORCHIDv2 (`2001:20::/28`): nothing routes it, and unlike
+    /// `2001:db8::/32` Python calls it global.
     #[test]
     fn a_scope_is_what_python_calls_it() {
         let scope = |s: &str| address_scope(&s.parse::<Ipv6Addr>().unwrap());
-        assert_eq!(scope("2a06:c701:423b:fa00:ded:f6ae:9a1c:d19a"), "global");
-        assert_eq!(scope("fe80::3f65:9cc9:cb3d:8e6e"), "link-local");
-        assert_eq!(scope("2a06:c701:ffff::1"), "global");
+        assert_eq!(scope("2001:20:1:2:1111:2222:3333:4444"), "global");
+        assert_eq!(scope("fe80::1111:2222:3333:4444"), "link-local");
+        assert_eq!(scope("2606:4700:4700::1111"), "global");
         assert_eq!(scope("fec0:0:0:ffff::1"), "global");
         assert_eq!(scope("::1"), "loopback");
         assert_eq!(scope("fd12:3456::1"), "ula");
@@ -1025,7 +1028,7 @@ mod tests {
         // Inside the name a mark is left alone, as `str.strip` leaves it.
         assert_eq!(py_text("Eth\u{200e}ernet").as_deref(), Some("Eth\u{200e}ernet"));
         assert_eq!(strip_zone("fe80::1%9").as_deref(), Some("fe80::1"));
-        assert_eq!(py_mac("44-15-24-5D-CC-62").as_deref(), Some("44:15:24:5d:cc:62"));
+        assert_eq!(py_mac("44-15-24-AA-BB-CC").as_deref(), Some("44:15:24:aa:bb:cc"));
         assert_eq!(py_mac("00-00-00-00-00-00-00-E0"), None);
         assert_eq!(py_mac(""), None);
         assert_eq!(split_resolvers("10.0.0.138 8.8.8.8,1.1.1.1"), vec!["10.0.0.138", "8.8.8.8", "1.1.1.1"]);
@@ -1037,9 +1040,9 @@ mod tests {
     fn a_resolver_listed_twice_is_kept_once_where_it_first_appeared() {
         let got = dedupe_keep_first(vec![
             "10.0.0.138".into(), "10.0.0.138".into(),
-            "2a06:c701:ffff::1".into(), "2a06:c701:ffff::2".into(),
+            "2606:4700:4700::1111".into(), "2606:4700:4700::1001".into(),
         ]);
-        assert_eq!(got, vec!["10.0.0.138", "2a06:c701:ffff::1", "2a06:c701:ffff::2"]);
+        assert_eq!(got, vec!["10.0.0.138", "2606:4700:4700::1111", "2606:4700:4700::1001"]);
     }
 
     fn v4(text: &str, prefix: u8) -> UnicastAddress {
@@ -1049,10 +1052,10 @@ mod tests {
         UnicastAddress { ip: IpAddr::V6(text.parse().unwrap()), text: text.into(), prefix_length: prefix, suffix_origin }
     }
 
-    /// The wired adapter on the machine this was written on, as each source
-    /// reported it - and the report `adapters.py` built from the same sources,
-    /// field for field. The lease values are one reading of a clock that moves;
-    /// the point is that they travel unaltered.
+    /// A wired adapter in the shape each source reported it - and the report
+    /// `adapters.py` built from the same sources, field for field, with example
+    /// addresses in place of the real ones. The lease values are one reading of
+    /// a clock that moves; the point is that they travel unaltered.
     fn ethernet() -> (WinAdapter, RegValues) {
         let entry = WinAdapter {
             guid: "{64455981-5CEF-4A70-8218-4E5C316C795B}".into(),
@@ -1060,18 +1063,18 @@ mod tests {
             if_type: 6,
             friendly_name: Some("Ethernet".into()),
             description: Some("Intel(R) Ethernet Controller (3) I225-V".into()),
-            mac: Some("04:7c:16:52:db:17".into()),
+            mac: Some("04:7c:16:aa:bb:cc".into()),
             unicast: vec![
-                v6("2a06:c701:423b:fa00:ded:f6ae:9a1c:d19a", 64, 4),
-                v6("2a06:c701:423b:fa00:905:b5f6:7cc4:a1d0", 128, 5),
-                v6("2a06:c701:423b:fa00:4cf7:82a:8f92:7df7", 128, 5),
-                v6("fe80::3f65:9cc9:cb3d:8e6e", 64, 4),
+                v6("2001:20:1:2:1111:2222:3333:4444", 64, 4),
+                v6("2001:20:1:2:aaaa:bbbb:cccc:1", 128, 5),
+                v6("2001:20:1:2:aaaa:bbbb:cccc:2", 128, 5),
+                v6("fe80::1111:2222:3333:4444", 64, 4),
                 v4("10.0.0.7", 24),
             ],
             // As `GetAdaptersAddresses` listed them, duplicates and all.
             dns_servers: vec![
-                "2a06:c701:ffff::1".into(), "2a06:c701:ffff::2".into(), "10.0.0.138".into(),
-                "2a06:c701:ffff::1".into(), "2a06:c701:ffff::2".into(),
+                "2606:4700:4700::1111".into(), "2606:4700:4700::1001".into(), "10.0.0.138".into(),
+                "2606:4700:4700::1111".into(), "2606:4700:4700::1001".into(),
             ],
         };
         let mut values = RegValues::new();
@@ -1095,27 +1098,27 @@ mod tests {
         stats.insert("Ethernet".to_string(), NicStat { is_up: true, speed_mbps: 2500, mtu: 1500 });
         let routes = vec![
             Route { if_index: 12, v6: false, next_hop: "10.0.0.138".into() },
-            Route { if_index: 12, v6: true, next_hop: "fe80::4615:24ff:fe5d:cc62".into() },
+            Route { if_index: 12, v6: true, next_hop: "fe80::4615:24ff:feaa:bbcc".into() },
         ];
         let report = build_report(&entry, &values, &stats, &routes, &[]).unwrap().to_value();
         let expected: Value = serde_json::from_str(r#"{
             "id": "\\Device\\NPF_{64455981-5CEF-4A70-8218-4E5C316C795B}",
             "name": "Ethernet",
             "description": "Intel(R) Ethernet Controller (3) I225-V",
-            "mac": "04:7c:16:52:db:17",
+            "mac": "04:7c:16:aa:bb:cc",
             "status": "up", "speedMbps": 2500, "mtu": 1500,
             "dhcpEnabled": true, "dhcpServer": "10.0.0.138",
             "leaseObtained": 1790415188, "leaseExpires": 1790418788,
             "ipv4": [{"address": "10.0.0.7", "prefixLength": 24, "broadcast": "10.0.0.255"}],
             "ipv6": [
-                {"address": "2a06:c701:423b:fa00:ded:f6ae:9a1c:d19a", "prefixLength": 64, "scope": "global", "temporary": false},
-                {"address": "2a06:c701:423b:fa00:905:b5f6:7cc4:a1d0", "prefixLength": 128, "scope": "global", "temporary": true},
-                {"address": "2a06:c701:423b:fa00:4cf7:82a:8f92:7df7", "prefixLength": 128, "scope": "global", "temporary": true},
-                {"address": "fe80::3f65:9cc9:cb3d:8e6e", "prefixLength": 64, "scope": "link-local", "temporary": false}
+                {"address": "2001:20:1:2:1111:2222:3333:4444", "prefixLength": 64, "scope": "global", "temporary": false},
+                {"address": "2001:20:1:2:aaaa:bbbb:cccc:1", "prefixLength": 128, "scope": "global", "temporary": true},
+                {"address": "2001:20:1:2:aaaa:bbbb:cccc:2", "prefixLength": 128, "scope": "global", "temporary": true},
+                {"address": "fe80::1111:2222:3333:4444", "prefixLength": 64, "scope": "link-local", "temporary": false}
             ],
-            "gatewayV4": "10.0.0.138", "gatewayV6": "fe80::4615:24ff:fe5d:cc62",
-            "gatewayMac": "44:15:24:5d:cc:62",
-            "dnsServers": ["10.0.0.138", "2a06:c701:ffff::1", "2a06:c701:ffff::2"],
+            "gatewayV4": "10.0.0.138", "gatewayV6": "fe80::4615:24ff:feaa:bbcc",
+            "gatewayMac": "44:15:24:aa:bb:cc",
+            "dnsServers": ["10.0.0.138", "2606:4700:4700::1111", "2606:4700:4700::1001"],
             "dnsSuffix": "home",
             "source": {"adapter": "windows_iflist", "addresses": "windows_iflist",
                        "dhcp": "registry", "gateway": "registry", "dns": "registry"}
@@ -1170,15 +1173,15 @@ mod tests {
     fn the_gateway_mac_falls_back_to_the_neighbour_table() {
         let (entry, mut values) = ethernet();
         values.remove("DhcpGatewayHardware");
-        let routes = vec![Route { if_index: 12, v6: true, next_hop: "fe80::4615:24ff:fe5d:cc62".into() }];
+        let routes = vec![Route { if_index: 12, v6: true, next_hop: "fe80::4615:24ff:feaa:bbcc".into() }];
         let neighbours = vec![
             // Another interface's row for the same address is not this one's.
             Neighbour { if_index: 7, address: "10.0.0.138".into(), link_layer: "AA-AA-AA-AA-AA-AA".into() },
             Neighbour { if_index: 12, address: "10.0.0.1".into(), link_layer: "BB-BB-BB-BB-BB-BB".into() },
-            Neighbour { if_index: 12, address: "10.0.0.138".into(), link_layer: "44-15-24-5D-CC-62".into() },
+            Neighbour { if_index: 12, address: "10.0.0.138".into(), link_layer: "44-15-24-AA-BB-CC".into() },
         ];
         let report = build_report(&entry, &values, &HashMap::new(), &routes, &neighbours).unwrap();
-        assert_eq!(report.gateway_mac.as_deref(), Some("44:15:24:5d:cc:62"));
+        assert_eq!(report.gateway_mac.as_deref(), Some("44:15:24:aa:bb:cc"));
         assert_eq!(report.source.gateway, Some("route"));
     }
 

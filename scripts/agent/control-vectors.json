@@ -373,13 +373,13 @@
             "dhcpServer": "10.0.0.138",
             "dnsServers": [
               "10.0.0.138",
-              "2a06:c701:ffff::1",
-              "2a06:c701:ffff::2"
+              "2606:4700:4700::1111",
+              "2606:4700:4700::1001"
             ],
             "dnsSuffix": "home",
-            "gatewayMac": "44:15:24:5d:cc:62",
+            "gatewayMac": "44:15:24:aa:bb:cc",
             "gatewayV4": "10.0.0.138",
-            "gatewayV6": "fe80::4615:24ff:fe5d:cc62",
+            "gatewayV6": "fe80::4615:24ff:feaa:bbcc",
             "id": "\\Device\\NPF_{64455981-5CEF-4A70-8218-4E5C316C795B}",
             "ipv4": [
               {
@@ -390,25 +390,25 @@
             ],
             "ipv6": [
               {
-                "address": "2a06:c701:423b:fa00:ded:f6ae:9a1c:d19a",
+                "address": "2001:20:1:2:1111:2222:3333:4444",
                 "prefixLength": 64,
                 "scope": "global",
                 "temporary": false
               },
               {
-                "address": "2a06:c701:423b:fa00:905:b5f6:7cc4:a1d0",
+                "address": "2001:20:1:2:aaaa:bbbb:cccc:1",
                 "prefixLength": 128,
                 "scope": "global",
                 "temporary": true
               },
               {
-                "address": "2a06:c701:423b:fa00:4cf7:82a:8f92:7df7",
+                "address": "2001:20:1:2:aaaa:bbbb:cccc:2",
                 "prefixLength": 128,
                 "scope": "global",
                 "temporary": true
               },
               {
-                "address": "fe80::3f65:9cc9:cb3d:8e6e",
+                "address": "fe80::1111:2222:3333:4444",
                 "prefixLength": 64,
                 "scope": "link-local",
                 "temporary": false
@@ -416,7 +416,7 @@
             ],
             "leaseExpires": 1790420588,
             "leaseObtained": 1790416988,
-            "mac": "04:7c:16:52:db:17",
+            "mac": "04:7c:16:aa:bb:cc",
             "mtu": 1500,
             "name": "Ethernet",
             "source": {
@@ -452,7 +452,7 @@
             ],
             "ipv6": [
               {
-                "address": "fe80::b56f:39b7:6f12:fb47",
+                "address": "fe80::5555:6666:7777:8888",
                 "prefixLength": 64,
                 "scope": "link-local",
                 "temporary": false
@@ -460,7 +460,7 @@
             ],
             "leaseExpires": null,
             "leaseObtained": null,
-            "mac": "b0:3c:dc:d1:89:8c",
+            "mac": "b0:3c:dc:aa:bb:cc",
             "mtu": 1500,
             "name": "Local Area Connection* 8",
             "source": {

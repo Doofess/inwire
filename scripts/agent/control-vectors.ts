@@ -146,8 +146,8 @@ console.log();
     .find((m) => m !== null && m.adapters.length > 0);
   if (full) {
     const host = hostFromAdapters(full.adapters);
-    check('hostFromAdapters finds the wired MAC', host?.macs.has('04:7c:16:52:db:17'), true);
-    check('...and its addresses, both families', ['10.0.0.7', 'fe80::3f65:9cc9:cb3d:8e6e']
+    check('hostFromAdapters finds the wired MAC', host?.macs.has('04:7c:16:aa:bb:cc'), true);
+    check('...and its addresses, both families', ['10.0.0.7', 'fe80::1111:2222:3333:4444']
       .every((a) => host?.addresses.has(a)), true);
     // A WAN Miniport has no MAC; `null` must not become a MAC called "null".
     check('...and no MAC for an adapter that has none', host?.macs.size, 2);

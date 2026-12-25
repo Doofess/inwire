@@ -893,7 +893,7 @@ function routerAdvertisementFields(
 }
 
 /**
- * "Neighbor Solicitation for fe80::17a6:fd9a:5a8c:e5bf from 44:15:24:aa:bb:cc"
+ * "Neighbor Solicitation for fe80::1111:2222:3333:4444 from 44:15:24:aa:bb:cc"
  *
  * Layout after the 4-byte ICMPv6 header: 4 reserved bytes, the 16-byte target
  * address, then options. Option type 1 is the sender's link-layer address.
@@ -932,7 +932,7 @@ function describeRouterAdvertisement(rawBytes: Uint8Array, transportOffset: numb
 }
 
 /**
- * "Neighbor Advertisement fe80::17a6:... (sol, ovr) is at 04:7c:16:52:db:17"
+ * "Neighbor Advertisement fe80::1111:... (sol, ovr) is at 04:7c:16:aa:bb:cc"
  *
  * Same layout as a solicitation, except the first reserved byte carries the
  * Router/Solicited/Override flags, and option type 2 is the target's

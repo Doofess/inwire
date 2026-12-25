@@ -149,7 +149,7 @@ check('a non-numeric droppedPipe returns null',
 // nulls has to survive, or the app would discard the half the OS did know.
 const adapter = {
   id: '\Device\NPF_{ABC}', name: 'Ethernet 2', description: 'Intel I225-V',
-  mac: '04:7c:16:52:db:17', status: 'up', speedMbps: 2500, mtu: 1500,
+  mac: '04:7c:16:aa:bb:cc', status: 'up', speedMbps: 2500, mtu: 1500,
   dhcpEnabled: true, dhcpServer: '10.0.0.138',
   leaseObtained: 1788655468, leaseExpires: 1788659068,
   ipv4: [{ address: '10.0.0.4', prefixLength: 24, broadcast: '10.0.0.255' }],

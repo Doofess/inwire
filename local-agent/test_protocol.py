@@ -2196,7 +2196,7 @@ check("a truncated gateway record yields nothing rather than reading past the en
 check("a non-binary gateway value is ignored", adapters.decode_gateway_hardware("10.0.0.1"), {})
 
 check("a MAC is normalised to the lowercase colon form every dissector uses",
-      adapters._mac("04-7C-16-52-DB-17"), "04:7c:16:52:db:17")
+      adapters._mac("04-7C-16-AA-BB-CC"), "04:7c:16:aa:bb:cc")
 check("something that is not a MAC is None, not a mangled string",
       adapters._mac("Intel(R) Ethernet"), None)
 
